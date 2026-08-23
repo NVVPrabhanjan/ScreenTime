@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
+import OnboardingModal from '@/components/OnboardingModal';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <Header />
+        <OnboardingModal />
         {children}
       </body>
     </html>

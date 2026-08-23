@@ -25,6 +25,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Date validation: Block future dates and enforce 10:00 PM for today
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const uploadDateStr = date
+      ? new Date(date).toISOString().split('T')[0]
+      : todayStr;
+
+    // Block any future dates
+    if (uploadDateStr > todayStr) {
+      return NextResponse.json(
+        { error: 'You cannot upload screen time for future dates.' },
+        { status: 400 }
+      );
+    }
+
+    // Enforce 10:00 PM rule if uploading for today's date
+    if (uploadDateStr === todayStr && now.getHours() < 22) {
+      return NextResponse.json(
+        {
+          error:
+            "Today's screen time can only be uploaded after 10:00 PM to record your full day's usage.",
+        },
+        { status: 400 }
+      );
+    }
+
     await dbConnect();
 
     const hashedId = hashAnonymousId(anonymousId);
@@ -33,7 +59,7 @@ export async function POST(req: NextRequest) {
     const record = await ScreenTimeRecord.create({
       hashedId,
       extractedTime: { hours: h, minutes: m, totalMinutes },
-      date: date ? new Date(date) : new Date(),
+      date: new Date(uploadDateStr),
     });
 
     return NextResponse.json({

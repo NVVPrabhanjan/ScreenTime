@@ -122,7 +122,6 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="empty-state">
-          <div className="empty-icon">📊</div>
           <p className="empty-text">
             No data for {monthLabel}.<br />
             Upload a screenshot to get started.

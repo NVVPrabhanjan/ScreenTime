@@ -39,15 +39,16 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
     return (
       <div
         style={{
-          background: '#1a1a1f',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: '#2C2C2C',
+          border: '1px solid rgba(243, 244, 244, 0.2)',
           borderRadius: '8px',
           padding: '8px 12px',
-          fontSize: '0.75rem',
+          fontSize: '0.8rem',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
         }}
       >
-        <div style={{ color: '#52525b', marginBottom: '2px' }}>{label}</div>
-        <div style={{ color: '#e4e4e7', fontWeight: 600 }}>
+        <div style={{ color: '#959696', marginBottom: '2px', fontSize: '0.75rem' }}>{label}</div>
+        <div style={{ color: '#F3F4F4', fontWeight: 700 }}>
           {h}h {m}m
         </div>
       </div>
@@ -64,7 +65,6 @@ export default function MonthlyChart({ data }: MonthlyChartProps) {
           <h3 className="chart-title">Daily Breakdown</h3>
         </div>
         <div className="empty-state" style={{ padding: '40px 20px' }}>
-          <div className="empty-icon">📊</div>
           <p className="empty-text">No data yet</p>
         </div>
       </div>
@@ -84,33 +84,33 @@ export default function MonthlyChart({ data }: MonthlyChartProps) {
       <ResponsiveContainer width="100%" height={240}>
         <BarChart
           data={chartData}
-          margin={{ top: 0, right: 0, left: -24, bottom: 0 }}
+          margin={{ top: 10, right: 0, left: -24, bottom: 0 }}
         >
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="rgba(255,255,255,0.03)"
+            stroke="rgba(243, 244, 244, 0.05)"
             vertical={false}
           />
           <XAxis
             dataKey="day"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#52525b', fontSize: 11 }}
+            tick={{ fill: '#959696', fontSize: 11 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#52525b', fontSize: 11 }}
+            tick={{ fill: '#959696', fontSize: 11 }}
             tickFormatter={(v: number) => `${Math.floor(v / 60)}h`}
           />
           <Tooltip
             content={<CustomTooltip />}
-            cursor={{ fill: 'rgba(255,255,255,0.02)' }}
+            cursor={{ fill: 'rgba(133, 57, 83, 0.15)' }}
           />
           <Bar
             dataKey="totalMinutes"
-            fill="#818cf8"
-            radius={[3, 3, 0, 0]}
+            fill="#853953"
+            radius={[4, 4, 0, 0]}
             maxBarSize={28}
           />
         </BarChart>
