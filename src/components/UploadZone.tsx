@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { getAnonymousId } from '@/lib/anonymousId';
 import { parseScreenTime } from '@/lib/timeParser';
 import { parseDateFromOcr } from '@/lib/dateParser';
+import { formatDateToYYYYMMDD } from '@/lib/dateUtils';
 
 export default function UploadZone() {
   const [image, setImage] = useState<string | null>(null);
@@ -14,7 +15,7 @@ export default function UploadZone() {
   const [hours, setHours] = useState<number>(0);
   const [minutes, setMinutes] = useState<number>(0);
   const [date, setDate] = useState<string>(
-    () => new Date().toISOString().split('T')[0]
+    () => formatDateToYYYYMMDD(new Date())
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -25,7 +26,7 @@ export default function UploadZone() {
   const [isAfter10PM, setIsAfter10PM] = useState<boolean>(true);
   const [timeUntil10PM, setTimeUntil10PM] = useState<string>('');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = formatDateToYYYYMMDD(new Date());
   const isTodaySelected = date === todayStr;
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export default function UploadZone() {
         const parsedDate = parseDateFromOcr(text);
 
         if (parsedDate) {
-          const today = new Date().toISOString().split('T')[0];
+          const today = formatDateToYYYYMMDD(new Date());
           setDate(parsedDate > today ? today : parsedDate);
         }
 
@@ -117,7 +118,13 @@ export default function UploadZone() {
       const res = await fetch('/api/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ anonymousId, hours, minutes, date }),
+        body: JSON.stringify({
+          anonymousId,
+          hours,
+          minutes,
+          date,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       });
       if (res.ok) {
         setSubmitted(true);
@@ -134,7 +141,7 @@ export default function UploadZone() {
     setOcrStatus('idle');
     setHours(0);
     setMinutes(0);
-    setDate(new Date().toISOString().split('T')[0]);
+    setDate(formatDateToYYYYMMDD(new Date()));
     setSubmitted(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
