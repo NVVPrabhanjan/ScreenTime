@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { hashAnonymousId } from '@/lib/hashId';
+import {
+  createUTCDateFromYYYYMMDD,
+  getDateInTimeZone,
+  isAtOrAfterHourInTimeZone,
+  normalizeDateInput,
+} from '@/lib/dateUtils';
 import ScreenTimeRecord from '@/models/ScreenTimeRecord';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { anonymousId, hours, minutes, date } = body;
+    const { anonymousId, hours, minutes, date, timeZone } = body;
 
     if (!anonymousId || hours === undefined || minutes === undefined) {
       return NextResponse.json(
@@ -27,10 +33,19 @@ export async function POST(req: NextRequest) {
 
     // Date validation: Block future dates and enforce 10:00 PM for today
     const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
-    const uploadDateStr = date
-      ? new Date(date).toISOString().split('T')[0]
-      : todayStr;
+    const userTimeZone = typeof timeZone === 'string' ? timeZone : undefined;
+    const todayStr = getDateInTimeZone(now, userTimeZone);
+    const uploadDateStr =
+      date === undefined || date === null || date === ''
+        ? todayStr
+        : normalizeDateInput(date);
+
+    if (!uploadDateStr) {
+      return NextResponse.json(
+        { error: 'Invalid upload date.' },
+        { status: 400 }
+      );
+    }
 
     // Block any future dates
     if (uploadDateStr > todayStr) {
@@ -41,7 +56,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Enforce 10:00 PM rule if uploading for today's date
-    if (uploadDateStr === todayStr && now.getHours() < 22) {
+    if (
+      uploadDateStr === todayStr &&
+      !isAtOrAfterHourInTimeZone(now, 22, userTimeZone)
+    ) {
       return NextResponse.json(
         {
           error:
@@ -59,7 +77,7 @@ export async function POST(req: NextRequest) {
     const record = await ScreenTimeRecord.create({
       hashedId,
       extractedTime: { hours: h, minutes: m, totalMinutes },
-      date: new Date(uploadDateStr),
+      date: createUTCDateFromYYYYMMDD(uploadDateStr),
     });
 
     return NextResponse.json({

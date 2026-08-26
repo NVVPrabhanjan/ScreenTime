@@ -1,3 +1,5 @@
+import { formatDateToYYYYMMDD } from './dateUtils';
+
 const MONTH_MAP: Record<string, number> = {
   jan: 0, january: 0,
   feb: 1, february: 1,
@@ -12,13 +14,6 @@ const MONTH_MAP: Record<string, number> = {
   nov: 10, november: 10,
   dec: 11, december: 11,
 };
-
-function formatDateToYYYYMMDD(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 export function parseDateFromOcr(text: string): string | null {
   if (!text) return null;
